@@ -26,7 +26,10 @@ export function RequireAdmin() {
 
 export function GuestOnly() {
   const { user, loading } = useAuth();
+  const loc = useLocation();
   if (loading) return <Splash />;
+  // A merchant who is already signed in must still be able to reach the admin sign-in page to switch accounts.
+  if (user && user.role !== 'ADMIN' && loc.pathname === '/admin/login') return <Outlet />;
   if (user) return <Navigate to={user.role === 'ADMIN' ? '/admin' : '/dashboard'} replace />;
   return <Outlet />;
 }
