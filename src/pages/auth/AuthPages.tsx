@@ -60,7 +60,7 @@ const PasswordInput = forwardRef<HTMLInputElement, React.ComponentProps<typeof I
 const loginSchema = z.object({ email: z.string().email('Enter a valid email'), password: z.string().min(1, 'Enter your password') });
 
 export function Login({ admin }: { admin?: boolean }) {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
   const { toast } = useToast();
@@ -71,7 +71,7 @@ export function Login({ admin }: { admin?: boolean }) {
     setError('');
     try {
       const u = await login(v.email, v.password);
-      if (admin && u.role !== 'ADMIN') { setError('This is the admin sign-in. Use the merchant login instead.'); return; }
+      if (admin && u.role !== 'ADMIN') { await logout(); setError('This account is not an administrator. Use the merchant login instead.'); return; }
       nav(u.role === 'ADMIN' ? '/admin' : (loc.state as { from?: string } | null)?.from ?? '/dashboard', { replace: true });
     } catch (e) {
       if (e instanceof ApiError && e.code === 'EMAIL_NOT_VERIFIED') {
