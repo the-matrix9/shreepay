@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import AppLayout from './layouts/AppLayout';
 import { GuestOnly, RequireAdmin, RequireMerchant } from './routes/guards';
 import { Skeleton } from './components/ui';
+import Landing from './pages/Landing';
 
 import { ForgotPassword, Login, Register, ResetPassword, VerifyEmail } from './pages/auth/AuthPages';
 import Overview from './pages/merchant/Overview';
@@ -62,8 +63,9 @@ export default function App() {
           </Route>
         </Route>
 
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        {/* Public landing page: visitors choose Log in / Register themselves. */}
+        <Route path="/" element={<Landing />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>
   );
