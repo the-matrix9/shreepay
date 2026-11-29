@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity, Banknote, BarChart3, Bell, BookOpen, CreditCard, Gauge, KeyRound, LayoutDashboard, Landmark, LogOut, Menu, Moon,
   PanelLeftClose, PanelLeftOpen, ReceiptText, ScrollText, Search, Settings, ShieldAlert, Sun, Users, X,
@@ -85,6 +85,7 @@ export default function AppLayout({ variant }: { variant: 'merchant' | 'admin' }
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
   const nav = useNavigate();
+  const loc = useLocation();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
@@ -166,7 +167,7 @@ export default function AppLayout({ variant }: { variant: 'merchant' | 'admin' }
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-7xl animate-fade-in p-4 sm:p-6 lg:p-8"><Outlet /></main>
+        <main key={loc.pathname} className="mx-auto w-full max-w-7xl animate-page-in p-4 sm:p-6 lg:p-8"><Outlet /></main>
       </div>
     </div>
   );
