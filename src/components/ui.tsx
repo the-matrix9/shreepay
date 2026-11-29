@@ -16,7 +16,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
     <button
       ref={ref}
       disabled={disabled || loading}
-      className={cn('inline-flex items-center justify-center gap-2 rounded-lg font-medium transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50', size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm', variants[variant], className)}
+      className={cn('inline-flex items-center justify-center gap-2 rounded-lg font-medium transition duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0', size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm', variants[variant], className)}
       {...p}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -27,7 +27,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
 
 /* ---------- Card ---------- */
 export const Card = ({ className, children }: { className?: string; children: ReactNode }) => (
-  <section className={cn('rounded-2xl border border-line bg-card shadow-card', className)}>{children}</section>
+  <section className={cn('rounded-2xl border border-line bg-card shadow-card transition-shadow duration-300 hover:shadow-lg', className)}>{children}</section>
 );
 export const CardHeader = ({ title, description, action }: { title: string; description?: string; action?: ReactNode }) => (
   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
