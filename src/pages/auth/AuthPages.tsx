@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { BadgeCheck, Eye, EyeOff, Gauge, KeyRound, Landmark, Mail, ShieldCheck } from 'lucide-react';
 import { Button, Field, Input } from '../../components/ui';
 import { Logo } from '../../layouts/AppLayout';
+import { GoogleButton, googleEnabled, OrDivider } from '../../components/GoogleButton';
 import { useAuth } from '../../lib/auth';
 import { useToast } from '../../lib/toast';
 import { ApiError } from '../../services/api';
@@ -16,14 +17,15 @@ function Shell({ title, subtitle, children, footer }: { title: string; subtitle:
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       <div className="relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex" style={{ background: 'linear-gradient(145deg,#0b3b37 0%,#0f766e 55%,#14b8a6 120%)' }}>
         <div className="pointer-events-none absolute inset-0 opacity-[0.18]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)', backgroundSize: '26px 26px' }} />
-        <div className="pointer-events-none absolute -bottom-32 -right-24 h-[420px] w-[420px] rounded-full bg-white/10 blur-3xl" />
-        <div className="relative flex items-center gap-2.5 text-lg font-semibold"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white/15 backdrop-blur"><Landmark className="h-5 w-5" /></span>ShreePay</div>
+        <div className="pointer-events-none absolute -bottom-32 -right-24 h-[420px] w-[420px] animate-blob rounded-full bg-white/10 blur-3xl" />
+        <div className="pointer-events-none absolute -left-24 top-24 h-72 w-72 animate-blob rounded-full bg-teal-300/10 blur-3xl [animation-delay:-8s]" />
+        <Link to="/" className="relative flex w-fit items-center gap-2.5 text-lg font-semibold"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white/15 backdrop-blur"><Landmark className="h-5 w-5" /></span>ShreePay</Link>
         <div className="relative max-w-md space-y-8">
           <h2 className="text-[2.1rem] font-semibold leading-[1.15] tracking-tight">Accept payments.<br />Verify instantly.<br />Settle with confidence.</h2>
           <ul className="space-y-4 text-sm text-white/90">
-            <li className="flex gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" />Every payment is verified on our servers before your balance moves.</li>
-            <li className="flex gap-3"><KeyRound className="mt-0.5 h-5 w-5 shrink-0" />Simple REST API with secure keys, idempotency and usage analytics.</li>
-            <li className="flex gap-3"><Gauge className="mt-0.5 h-5 w-5 shrink-0" />A real ledger: available, reserved and withdrawn, always reconciled.</li>
+            <li className="flex animate-page-in gap-3 [animation-delay:150ms]"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" />Every payment is verified on our servers before your balance moves.</li>
+            <li className="flex animate-page-in gap-3 [animation-delay:300ms]"><KeyRound className="mt-0.5 h-5 w-5 shrink-0" />Simple REST API with secure keys, idempotency and usage analytics.</li>
+            <li className="flex animate-page-in gap-3 [animation-delay:450ms]"><Gauge className="mt-0.5 h-5 w-5 shrink-0" />A real ledger: available, reserved and withdrawn, always reconciled.</li>
           </ul>
         </div>
         <p className="relative text-xs text-white/60">Withdrawals are reviewed and paid manually, with a full audit trail.</p>
@@ -60,12 +62,18 @@ const PasswordInput = forwardRef<HTMLInputElement, React.ComponentProps<typeof I
 const loginSchema = z.object({ email: z.string().email('Enter a valid email'), password: z.string().min(1, 'Enter your password') });
 
 export function Login({ admin }: { admin?: boolean }) {
-  const { login, logout } = useAuth();
+  const { login, logout, googleLogin } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
   const { toast } = useToast();
   const [error, setError] = useState('');
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema) });
+
+  const onGoogle = async (credential: string, nonce: string) => {
+    setError('');
+    const u = await googleLogin(credential, nonce);
+    nav(u.role === 'ADMIN' ? '/admin' : (loc.state as { from?: string } | null)?.from ?? '/dashboard', { replace: true });
+  };
 
   const submit = handleSubmit(async (v) => {
     setError('');
@@ -87,6 +95,7 @@ export function Login({ admin }: { admin?: boolean }) {
   return (
     <Shell title={admin ? 'Admin sign in' : 'Welcome back'} subtitle={admin ? 'Restricted area for ShreePay administrators.' : 'Sign in to your merchant dashboard.'}
       footer={admin ? <Link className="text-primary hover:underline" to="/login">Merchant login</Link> : <>New to ShreePay? <Link className="font-medium text-primary hover:underline" to="/register">Create an account</Link></>}>
+      {!admin && googleEnabled && (<><GoogleButton mode="signin" onCredential={onGoogle} onError={setError} /><OrDivider /></>)}
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Field label="Email" error={errors.email?.message}><Input type="email" autoComplete="email" invalid={!!errors.email} {...register('email')} /></Field>
         <Field label="Password" error={errors.password?.message}><PasswordInput autoComplete="current-password" invalid={!!errors.password} {...register('password')} /></Field>
@@ -118,11 +127,17 @@ function strength(p: string) {
 }
 
 export function Register() {
-  const { register: signUp } = useAuth();
+  const { register: signUp, googleLogin } = useAuth();
   const nav = useNavigate();
   const [error, setError] = useState('');
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<z.infer<typeof registerSchema>>({ resolver: zodResolver(registerSchema) });
   const score = strength(watch('password') ?? '');
+
+  const onGoogle = async (credential: string, nonce: string) => {
+    setError('');
+    await googleLogin(credential, nonce);
+    nav('/dashboard', { replace: true });
+  };
 
   const submit = handleSubmit(async (v) => {
     setError('');
@@ -135,6 +150,7 @@ export function Register() {
   return (
     <Shell title="Create your account" subtitle="Start accepting verified payments in minutes."
       footer={<>Already registered? <Link className="font-medium text-primary hover:underline" to="/login">Sign in</Link></>}>
+      {googleEnabled && (<><GoogleButton mode="signup" onCredential={onGoogle} onError={setError} /><OrDivider label="or sign up with email" /></>)}
       <form onSubmit={submit} className="space-y-3.5" noValidate>
         <div className="grid gap-3.5 sm:grid-cols-2">
           <Field label="Your name" error={errors.name?.message}><Input autoComplete="name" invalid={!!errors.name} {...register('name')} /></Field>
